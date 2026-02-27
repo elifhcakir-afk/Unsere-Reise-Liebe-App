@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journey of Love ❤️</title>
+    <style>
+        :root { --primary-pink: #ff4d6d; --dark-pink: #d63384; --soft-pink: #ffe5ec; }
+        body {
+            background: var(--soft-pink) no-repeat center center fixed;
+            background-size: cover; font-family: 'Segoe UI', sans-serif;
+            margin: 0; display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 20px;
+        }
+        .container {
+            background-color: rgba(255, 255, 255, 0.96);
+            padding: 25px; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            width: 100%; max-width: 500px; text-align: center; backdrop-filter: blur(10px);
+        }
+        .settings-panel {
+            background: #fff; border: 2px solid var(--primary-pink);
+            padding: 20px; border-radius: 15px; margin-bottom: 20px;
+            text-align: left; max-height: 85vh; overflow-y: auto;
+        }
+        .card {
+            background: white; margin-bottom: 15px; padding: 15px;
+            border-radius: 15px; border-left: 6px solid var(--primary-pink);
+            text-align: left; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .challenge-card { background: linear-gradient(135deg, #fff0f3 0%, #ffccd5 100%); border: 2px dashed var(--dark-pink); border-left: none; }
+        .btn { cursor: pointer; border: none; border-radius: 20px; padding: 10px 15px; font-weight: bold; margin-top: 10px; transition: 0.3s; }
+        .btn-main { background: var(--primary-pink); color: white; width: 100%; }
+        .btn-challenge { background: var(--dark-pink); color: white; width: 100%; }
+        .date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        label { font-size: 0.75rem; font-weight: bold; color: #555; display: block; margin-top: 5px; }
+        input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 0.85rem; }
+        .hidden { display: none; }
+        .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .gallery-item { width: 100%; height: 110px; object-fit: cover; border-radius: 10px; }
+        .countdown-box { background: var(--dark-pink); color: white; padding: 12px; border-radius: 15px; margin-bottom: 15px; font-weight: bold; font-size: 0.9rem; }
+        .event-item { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 4px 0; border-bottom: 1px solid #f9f9f9; }
+        .zodiac-badge { background: #fff1f3; padding: 4px 8px; border-radius: 10px; font-size: 0.75rem; border: 1px solid var(--primary-pink); margin-right: 5px; display: inline-block; }
+        .zodiac-compatibility { margin-top: 10px; font-size: 0.85rem; color: var(--dark-pink); font-style: italic; border-top: 1px dashed #ffd1dc; padding-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 id="ui-title">Bizim Yolculuğumuz ❤️</h1>
+        <button class="btn" style="background:#6c757d; color:white; margin-bottom:15px;" onclick="toggleSettings()" id="ui-btn-settings">⚙️ Ayarlar</button>
+
+        <div id="settings" class="settings-panel hidden">
+            <label id="ui-l-lang">Dil:</label>
+            <select id="lang-select" onchange="updateUILabels()">
+                <option value="tr">Türkçe</option>
+                <option value="de">Deutsch</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
+            </select>
+            
+            <div class="date-row">
+                <div><label id="ui-l-n1">Adın:</label><input type="text" id="name1"></div>
+                <div><label id="ui-l-n2">Partnerin:</label><input type="text" id="name2"></div>
+            </div>
+
+            <div class="date-row">
+                <div><label id="ui-l-meet">Tanışma:</label><input type="date" id="date-meet"></div>
+                <div><label id="ui-l-start">Başlangıç:</label><input type="date" id="date-start"></div>
+            </div>
+
+            <div class="date-row">
+                <div><label id="ui-l-engage">Nişan:</label><input type="date" id="date-engage"></div>
+                <div><label id="ui-l-wedding">Evlilik:</label><input type="date" id="date-wedding"></div>
+            </div>
+
+            <div class="date-row">
+                <div><label id="ui-l-b1">Doğum Günün:</label><input type="date" id="date-bday1"></div>
+                <div><label id="ui-l-b2">Onun D.Günü:</label><input type="date" id="date-bday2"></div>
+            </div>
+
+            <label id="ui-l-events">Ekstra Önemli Günler:</label>
+            <div id="extra-events-container"></div>
+            <button class="btn" style="width:100%; background:#eee; font-size:0.8rem;" onclick="addExtraEventRow()" id="ui-btn-add-event">+ Ekle</button>
+
+            <label id="ui-l-note">Geleceğe Not:</label>
+            <textarea id="future-note" rows="2"></textarea>
+            
+            <label id="ui-l-music">Müzik (Spotify Link):</label>
+            <input type="text" id="music-url">
+
+            <label id="ui-l-photo">Fotoğraf Yükle:</label>
+            <input type="file" accept="image/*" onchange="handleFileUpload(this)">
+
+            <button class="btn btn-main" onclick="saveAll()" id="ui-btn-save">Kaydet</button>
+            <button class="btn" style="width:100%; font-size:0.7rem; margin-top:15px; background: #6c757d; color: white;" onclick="copyData()" id="ui-btn-copy">Kodu Kopyala</button>
+        </div>
+
+        <div id="display-area">
+            <div id="countdown-area" class="countdown-box hidden"></div>
+
+            <div class="card challenge-card">
+                <h3 id="ui-challenge-title" style="margin:0 0 10px 0; color:var(--dark-pink); font-size:1rem;">🎯 Günün Aşk Görevi</h3>
+                <p id="challenge-text" style="font-weight: bold; font-size: 0.9rem; margin-bottom: 10px;"></p>
+                <button id="btn-done" class="btn btn-challenge" onclick="completeChallenge()" id="ui-btn-done">Tamamladım! ❤️</button>
+            </div>
+
+            <div class="card">
+                <h2 id="ui-card-time" style="font-size:1.1rem; margin-top:0;">Zamanımız</h2>
+                <div id="days-together" style="font-size:1.1rem; color:var(--dark-pink); font-weight:bold;"></div>
+                <div id="zodiac-area" style="margin-top:8px;"></div>
+                <div id="zodiac-desc" class="zodiac-compatibility"></div>
+            </div>
+
+            <div class="card">
+                <h2 id="ui-card-events" style="font-size:1.1rem; margin-top:0;">Önemli Tarihler</h2>
+                <div id="dates-list"></div>
+            </div>
+
+            <div class="card">
+                <h2 id="ui-card-gallery" style="font-size:1.1rem; margin-top:0;">Galeri</h2>
+                <div id="gallery" class="gallery-grid"></div>
+            </div>
+
+            <div class="card" style="text-align:center;">
+                <button class="btn" style="background:none; color:var(--dark-pink); text-decoration:underline; font-size:0.9rem;" onclick="document.getElementById('note-text').classList.toggle('hidden')" id="ui-btn-viewnote">💌 Notu Gör</button>
+                <p id="note-text" class="hidden" style="margin-top:10px; font-style:italic; font-size:0.9rem;"></p>
+            </div>
+            <div id="music-container"></div>
+        </div>
+    </div>
+
+    <script>
+        let galleryImages = [];
+
+        const translations = {
+            tr: {
+                title: "Bizim Yolculuğumuz", settings: "⚙️ Ayarlar", save: "Hepsini Kaydet", copy: "Kodu Kopyala", 
+                n1: "Adın:", n2: "Partnerin:", meet: "Tanışma:", start: "Başlangıç:",
+                engage: "Nişan:", wedding: "Evlilik:", b1: "Doğum Günün:", b2: "Onun D.Günü:",
+                note: "Geleceğe Not:", music: "Müzik (Link):", photo: "Fotoğraf Yükle:", events: "Ekstra Günler:",
+                add_event: "+ Ekle", card_time: "Zaman Çizelgemiz", card_events: "Önemli Tarihler", 
+                card_gallery: "Galerimiz", challenge_title: "🎯 Günün Aşk Görevi", view_note: "💌 Geleceğe Notu Gör",
+                days: "{n} gündür beraberiz.", next_event: "{e} için {d} gün kaldı!", done: "Tamamladım! ❤️",
+                fixedDates: { meet: "Tanışma", start: "Başlangıç", engage: "Nişan", wedding: "Evlilik", b1: "Senin D.Günün", b2: "Onun D.Günü" },
+                challenges: ["Ona neden sevdiğini söyle.", "Birlikte bir fotoğraf bulun.", "Ona bugün bir iltifat et.", "Beraber şarkı dinleyin."],
+                zodiacs: { Aries: "Koç", Taurus: "Boğa", Gemini: "İkizler", Cancer: "Yengeç", Leo: "Aslan", Virgo: "Başak", Libra: "Terazi", Scorpio: "Akrep", Sagittarius: "Yay", Capricorn: "Oğlak", Aquarius: "Kova", Pisces: "Balık" },
+                compat: "Yıldızlarınız diyor ki: Siz birbiriniz için yaratılmışsınız! Ruh ikizi enerjisi %100! ✨"
+            },
+            de: {
+                title: "Unsere Reise", settings: "⚙️ Einstellungen", save: "Speichern", copy: "Code Kopieren",
+                n1: "Dein Name:", n2: "Partner/in:", meet: "Kennenlernen:", start: "Beginn:",
+                engage: "Verlobung:", wedding: "Hochzeit:", b1: "Dein Geb.:", b2: "Partner Geb.:",
+                note: "Notiz an die Zukunft:", music: "Musik Link:", photo: "Foto Hochladen:", events: "Zusätzliche Tage:",
+                add_event: "+ Hinzufügen", card_time: "Unsere Zeit", card_events: "Wichtige Termine", 
+                card_gallery: "Galerie", challenge_title: "🎯 Liebes-Challenge", view_note: "💌 Notiz ansehen",
+                days: "{n} Tage zusammen.", next_event: "{d} Tage bis {e}!", done: "Erledigt! ❤️",
+                fixedDates: { meet: "Kennenlernen", start: "Beginn", engage: "Verlobung", wedding: "Hochzeit", b1: "Dein Geb.", b2: "Partner Geb." },
+                challenges: ["Sag ihm/ihr, warum du ihn/sie liebst.", "Findet ein gemeinsames Foto.", "Mach heute ein Kompliment.", "Hört ein Lied zusammen."],
+                zodiacs: { Aries: "Widder", Taurus: "Stier", Gemini: "Zwillinge", Cancer: "Krebs", Leo: "Löwe", Virgo: "Jungfrau", Libra: "Waage", Scorpio: "Skorpion", Sagittarius: "Schütze", Capricorn: "Steinbock", Aquarius: "Wassermann", Pisces: "Fische" },
+                compat: "Eure Sterne sagen: Ihr seid füreinander bestimmt! Seelenverwandte zu 100%! ✨"
+            },
+            en: {
+                title: "Our Journey", settings: "⚙️ Settings", save: "Save All", copy: "Copy Code",
+                n1: "Your Name:", n2: "Partner:", meet: "First Meet:", start: "Start:",
+                engage: "Engagement:", wedding: "Wedding:", b1: "Your B-Day:", b2: "Partner B-Day:",
+                note: "Future Note:", music: "Music Link:", photo: "Upload Photo:", events: "Extra Dates:",
+                add_event: "+ Add", card_time: "Our Timeline", card_events: "Special Dates", 
+                card_gallery: "Gallery", challenge_title: "🎯 Love Challenge", view_note: "💌 View Future Note",
+                days: "{n} days together.", next_event: "{d} days left until {e}!", done: "Completed! ❤️",
+                fixedDates: { meet: "First Meet", start: "Start Date", engage: "Engagement", wedding: "Wedding", b1: "Your B-Day", b2: "Partner B-Day" },
+                challenges: ["Tell them why you love them.", "Find an old photo.", "Give a compliment.", "Listen to a song together."],
+                zodiacs: { Aries: "Aries", Taurus: "Taurus", Gemini: "Gemini", Cancer: "Cancer", Leo: "Leo", Virgo: "Virgo", Libra: "Libra", Scorpio: "Scorpio", Sagittarius: "Sagittarius", Capricorn: "Capricorn", Aquarius: "Aquarius", Pisces: "Pisces" },
+                compat: "Your stars say: You are made for each other! Soulmate energy 100%! ✨"
+            },
+            es: {
+                title: "Nuestro Viaje", settings: "⚙️ Ajustes", save: "Guardar", copy: "Copiar Código",
+                n1: "Tu Nombre:", n2: "Tu Pareja:", meet: "Conocimos:", start: "Inicio:",
+                engage: "Compromiso:", wedding: "Boda:", b1: "Tu Cumple:", b2: "Su Cumple:",
+                note: "Nota Futura:", music: "Enlace Música:", photo: "Subir Foto:", events: "Días Extras:",
+                add_event: "+ Añadir", card_time: "Nuestro Tiempo", card_events: "Fechas Importantes", 
+                card_gallery: "Galería", challenge_title: "🎯 Reto de Amor", view_note: "💌 Ver Nota Futura",
+                days: "{n} días juntos.", next_event: "¡{d} días para {e}!", done: "¡Hecho! ❤️",
+                fixedDates: { meet: "Conocimos", start: "Inicio", engage: "Compromiso", wedding: "Boda", b1: "Tu Cumple", b2: "Su Cumple" },
+                challenges: ["Dile por qué le amas.", "Buscad una foto juntos.", "Haz un cumplido hoy.", "Escuchad una canción."],
+                zodiacs: { Aries: "Aries", Taurus: "Tauro", Gemini: "Géminis", Cancer: "Cáncer", Leo: "Leo", Virgo: "Virgo", Libra: "Libra", Scorpio: "Escorpio", Sagittarius: "Sagitario", Capricorn: "Capricornio", Aquarius: "Acuario", Pisces: "Piscis" },
+                compat: "Tus estrellas dicen: ¡Están hechos el uno para el otro! ¡Energía de alma gemela al 100%! ✨"
+            }
+        };
+
+        function addExtraEventRow(name = '', date = '') {
+            const container = document.getElementById('extra-events-container');
+            const div = document.createElement('div');
+            div.className = 'date-row';
+            div.innerHTML = `<input type="text" placeholder="..." class="ex-n" value="${name}">
+                             <input type="date" class="ex-d" value="${date}">`;
+            container.appendChild(div);
+        }
+
+        function getZodiac(date) {
+            if(!date) return "";
+            const d = new Date(date);
+            const m = d.getMonth() + 1, day = d.getDate();
+            if ((m == 3 && day >= 21) || (m == 4 && day <= 19)) return "Aries";
+            if ((m == 4 && day >= 20) || (m == 5 && day <= 20)) return "Taurus";
+            if ((m == 5 && day >= 21) || (m == 6 && day <= 20)) return "Gemini";
+            if ((m == 6 && day >= 21) || (m == 7 && day <= 22)) return "Cancer";
+            if ((m == 7 && day >= 23) || (m == 8 && day <= 22)) return "Leo";
+            if ((m == 8 && day >= 23) || (m == 9 && day <= 22)) return "Virgo";
+            if ((m == 9 && day >= 23) || (m == 10 && day <= 22)) return "Libra";
+            if ((m == 10 && day >= 23) || (m == 11 && day <= 21)) return "Scorpio";
+            if ((m == 11 && day >= 22) || (m == 12 && day <= 21)) return "Sagittarius";
+            if ((m == 12 && day >= 22) || (m == 1 && day <= 19)) return "Capricorn";
+            if ((m == 1 && day >= 20) || (m == 2 && day <= 18)) return "Aquarius";
+            return "Pisces";
+        }
+
+        function handleFileUpload(input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => { galleryImages.push(e.target.result); alert("Foto OK!"); };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function toggleSettings() { document.getElementById('settings').classList.toggle('hidden'); }
+
+        function updateUILabels() {
+            const lang = document.getElementById('lang-select').value;
+            const t = translations[lang];
+
+            document.getElementById('ui-title').innerText = t.title;
+            document.getElementById('ui-btn-settings').innerText = t.settings;
+            document.getElementById('ui-l-n1').innerText = t.n1;
+            document.getElementById('ui-l-n2').innerText = t.n2;
+            document.getElementById('ui-l-meet').innerText = t.meet;
+            document.getElementById('ui-l-start').innerText = t.start;
+            document.getElementById('ui-l-engage').innerText = t.engage;
+            document.getElementById('ui-l-wedding').innerText = t.wedding;
+            document.getElementById('ui-l-b1').innerText = t.b1;
+            document.getElementById('ui-l-b2').innerText = t.b2;
+            document.getElementById('ui-l-note').innerText = t.note;
+            document.getElementById('ui-l-music').innerText = t.music;
+            document.getElementById('ui-l-photo').innerText = t.photo;
+            document.getElementById('ui-l-events').innerText = t.events;
+            document.getElementById('ui-btn-add-event').innerText = t.add_event;
+            document.getElementById('ui-btn-save').innerText = t.save;
+            document.getElementById('ui-btn-copy').innerText = t.copy;
+            
+            document.getElementById('ui-challenge-title').innerText = t.challenge_title;
+            document.getElementById('btn-done').innerText = t.done;
+            document.getElementById('ui-card-time').innerText = t.card_time;
+            document.getElementById('ui-card-events').innerText = t.card_events;
+            document.getElementById('ui-card-gallery').innerText = t.card_gallery;
+            document.getElementById('ui-btn-viewnote').innerText = t.view_note;
+
+            renderDisplay();
+        }
+
+        function saveAll() {
+            const exNames = document.querySelectorAll('.ex-n');
+            const exDates = document.querySelectorAll('.ex-d');
+            let extras = [];
+            exNames.forEach((n, i) => { if(n.value) extras.push({n: n.value, d: exDates[i].value}) });
+
+            const data = {
+                lang: document.getElementById('lang-select').value,
+                n1: document.getElementById('name1').value, n2: document.getElementById('name2').value,
+                meet: document.getElementById('date-meet').value, start: document.getElementById('date-start').value,
+                engage: document.getElementById('date-engage').value, wedding: document.getElementById('date-wedding').value,
+                b1: document.getElementById('date-bday1').value, b2: document.getElementById('date-bday2').value,
+                note: document.getElementById('future-note').value, music: document.getElementById('music-url').value,
+                imgs: galleryImages, extras: extras
+            };
+            localStorage.setItem('coupleAppVFinal_Z', JSON.stringify(data));
+            renderDisplay();
+            toggleSettings();
+        }
+
+        function renderDisplay() {
+            const data = JSON.parse(localStorage.getItem('coupleAppVFinal_Z'));
+            if(!data) return;
+            const t = translations[data.lang] || translations['tr'];
+
+            if(data.start) {
+                const diff = Math.floor((new Date() - new Date(data.start)) / 86400000);
+                document.getElementById('days-together').innerText = t.days.replace('{n}', diff);
+            }
+            if(data.b2) {
+                const bday = new Date(data.b2); bday.setFullYear(new Date().getFullYear());
+                if(bday < new Date()) bday.setFullYear(bday.getFullYear() + 1);
+                const diffCount = Math.ceil((bday - new Date()) / 86400000);
+                document.getElementById('countdown-area').innerText = t.next_event.replace('{d}', diffCount).replace('{e}', data.n2);
+                document.getElementById('countdown-area').classList.remove('hidden');
+            }
+
+            // Burçlar ve Uyumu
+            const z1 = getZodiac(data.b1); const z2 = getZodiac(data.b2);
+            if(z1 && z2) {
+                document.getElementById('zodiac-area').innerHTML = `<span class="zodiac-badge">${data.n1}: ${t.zodiacs[z1]}</span> <span class="zodiac-badge">${data.n2}: ${t.zodiacs[z2]}</span>`;
+                document.getElementById('zodiac-desc').innerText = t.compat;
+            } else {
+                document.getElementById('zodiac-desc').innerText = "";
+            }
+
+            const list = document.getElementById('dates-list'); list.innerHTML = '';
+            const fixedFields = ['meet', 'start', 'engage', 'wedding', 'b1', 'b2'];
+            fixedFields.forEach(k => { if(data[k]) list.innerHTML += `<div class="event-item"><span>${t.fixedDates[k]}</span><strong>${data[k]}</strong></div>`; });
+            if(data.extras) data.extras.forEach(e => { list.innerHTML += `<div class="event-item"><span>${e.n}</span><strong>${e.d}</strong></div>`; });
+
+            document.getElementById('challenge-text').innerText = t.challenges[new Date().getDate() % t.challenges.length];
+
+            const gal = document.getElementById('gallery'); gal.innerHTML = '';
+            if(data.imgs) data.imgs.forEach(src => gal.innerHTML += `<img src="${src}" class="gallery-item">`);
+            document.getElementById('note-text').innerText = data.note || "";
+            
+            const musicCont = document.getElementById('music-container');
+            if(data.music && data.music.includes('spotify')) {
+                let id = data.music.split('track/')[1]?.split('?')[0] || data.music.split('/').pop().split('?')[0];
+                musicCont.innerHTML = `<iframe src="https://open.spotify.com/embed/track/${id}" width="100%" height="80" frameBorder="0" allow="encrypted-media"></iframe>`;
+            }
+        }
+
+        function completeChallenge() {
+            const btn = document.getElementById('btn-done');
+            btn.style.background = "#4caf50";
+            btn.disabled = true;
+        }
+
+        function copyData() { navigator.clipboard.writeText(localStorage.getItem('coupleAppVFinal_Z')); alert("Kod kopyalandı!"); }
+
+        window.onload = () => {
+            const data = JSON.parse(localStorage.getItem('coupleAppVFinal_Z'));
+            if(data) {
+                document.getElementById('lang-select').value = data.lang;
+                document.getElementById('name1').value = data.n1 || '';
+                document.getElementById('name2').value = data.n2 || '';
+                document.getElementById('date-meet').value = data.meet || '';
+                document.getElementById('date-start').value = data.start || '';
+                document.getElementById('date-engage').value = data.engage || '';
+                document.getElementById('date-wedding').value = data.wedding || '';
+                document.getElementById('date-bday1').value = data.b1 || '';
+                document.getElementById('date-bday2').value = data.b2 || '';
+                document.getElementById('future-note').value = data.note || '';
+                document.getElementById('music-url').value = data.music || '';
+                galleryImages = data.imgs || [];
+                if(data.extras) {
+                    document.getElementById('extra-events-container').innerHTML = '';
+                    data.extras.forEach(e => addExtraEventRow(e.n, e.d));
+                }
+                updateUILabels();
+            }
+        };
+    </script>
+</body>
+</html>
